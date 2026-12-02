@@ -1,4 +1,5 @@
 from typing import Tuple
+import random
 
 class VernamCipher:
     """
@@ -14,7 +15,7 @@ class VernamCipher:
         if key is not None:
             self.key = key
 
-    def encrypt(self,plaintext: bytes) -> Tuple[bytes, bytes]:
+    def encrypt(self, plaintext: bytes) -> Tuple[bytes, bytes]:
         """
         Enciphers a plaintext
 
@@ -30,9 +31,22 @@ class VernamCipher:
             Tuple[bytes,bytes]: The ciphertext and key
         """
         # TODO: REPLACE WITH YOUR IMPLEMENTATION
-        ciphertext = b""
-        key = b""
-        return (ciphertext, key)
+        keys = []
+        ciphertext = []
+    
+
+        for i in range(len(plaintext)):
+            keys.append(random.randint(0,255))
+        
+        for i in range(len(plaintext)):
+            ciphertext.append(keys[i] ^ list(plaintext)[i])
+        
+
+        # print(f"ciphertext: {bytes(ciphertext)}, Key: {bytes(keys)}")
+        # print(bytes(ciphertext).hex())
+        # print(bytes(keys).hex())
+
+        return (bytes(ciphertext), bytes(keys))
 
     def decrypt(self,ciphertext: bytes) -> bytes:
         """
@@ -49,18 +63,29 @@ class VernamCipher:
             bytes: The plaintext
         """
         # TODO: REPLACE WITH YOUR IMPLEMENTATION
-        plaintext = b""
-        return plaintext
+        plaintext = []
+
+        for i in range(len(ciphertext)):
+            plaintext.append(list(ciphertext)[i] ^ self.key[i])
+
+        return bytes(plaintext)
 
 def main():
     alice_cipher = VernamCipher()
     message = b"Hello World!"
     ciphertext, key_bytes = alice_cipher.encrypt(message)
-    print(ciphertext)
     bob_cipher = VernamCipher(key_bytes)
     plaintext = bob_cipher.decrypt(ciphertext)
     print(plaintext)
     assert plaintext == message
+
+    # alice_cipher = VernamCipher()
+    # message = b"Hello World"
+    # # print(bytes(message))
+    # ciphertext, keys = alice_cipher.encrypt(message)
+    # # print(f"ciphertext: {ciphertext}, key: {keys}")
+    # bob_cipher = VernamCipher(keys)
+    # bob_cipher.decrypt(ciphertext)
 
 if __name__ == "__main__":
     main()

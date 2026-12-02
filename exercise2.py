@@ -36,9 +36,28 @@ class SAES_CBC:
         Returns:
             bytes: the ciphertext
         '''
-        ciphertext = b''
         #TODO: Your code should go here
-        return ciphertext
+        result = []
+        ciphertext = []
+        values = []
+
+        print(len(plaintext))
+        for i in range(0, len(plaintext), 2):
+            result.append(plaintext[i:i + 2])
+        
+        prev = self.iv
+        for i in range(len(result)):
+            block = result[i]
+            values = []
+            for j in range(len(block)):
+                values.append(block[j] ^ prev[j])
+            
+            xored = bytes(values)
+            encrypted = self.block_cipher.encrypt(xored)
+            ciphertext += encrypted
+            prev = encrypted
+        
+        return bytes(ciphertext)
 
     def decrypt(self, ciphertext: bytes) -> bytes:
         '''
@@ -49,9 +68,27 @@ class SAES_CBC:
         Returns:
             bytes: the plaintext
         '''
-        plaintext = b''
         #TODO: Your code should go here
-        return plaintext
+        result = []
+        plaintext = []
+        
+
+        for i in range(0, len(ciphertext), 2):
+            result.append(ciphertext[i:i + 2])
+        
+        prev = self.iv
+        for i in range(len(result)):
+            block = result[i]
+            decrypted = self.block_cipher.decrypt(block)
+
+            values = []
+            for j in range(len(block)):
+                values.append(decrypted[j] ^ prev[j])
+            plaintext += bytes(values)
+            
+            prev = block
+
+        return bytes(plaintext)
 
 if __name__ == '__main__':
     key = get_random_bytes(2)
